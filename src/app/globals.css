@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-gold: var(--gold);
+  --color-accent-link: var(--accent-link);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--display);
+  --font-script: var(--script);
+  --font-caps: var(--caps);
+}
+
+/* National: candle-lit maroon and gold, after the crest. */
+.theme-national {
+  --bg: #1a0508;
+  --fg: #fff4e2;
+  --muted: rgba(255, 244, 226, 0.68);
+  --accent: #d8b45e;
+  --accent-fg: #410f18;
+  --card: rgba(255, 244, 226, 0.04);
+  --line: rgba(216, 180, 94, 0.28);
+  --gold: #e6c271;
+  --accent-link: #e6c271;
+  --display: var(--font-playfair), serif;
+  --script: var(--font-vibes), cursive;
+  --caps: var(--font-cinzel), serif;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(216, 180, 94, 0.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 40%, rgba(122, 20, 36, 0.45), transparent 60%),
+    var(--bg);
+}
+
+/* Set 2016: black and rich gold, after the flyer. */
+.theme-sixteens {
+  --bg: #0a0806;
+  --fg: #fffaf0;
+  --muted: rgba(255, 250, 240, 0.72);
+  --accent: #f2c75c;
+  --accent-fg: #0a0806;
+  --accent-link: #f2c75c;
+  --gold: #f2c75c;
+  --card: rgba(255, 250, 240, 0.05);
+  --line: rgba(242, 199, 92, 0.25);
+  --display: var(--font-playfair), serif;
+  --script: var(--font-playfair), serif;
+  --caps: var(--font-cinzel), serif;
+  background:
+    radial-gradient(1100px 650px at 85% -10%, rgba(242, 199, 92, 0.18), transparent 60%),
+    radial-gradient(800px 500px at -10% 50%, rgba(255, 154, 60, 0.1), transparent 60%),
+    var(--bg);
+}
+
+.gold-text {
+  background: linear-gradient(100deg, #9a7428, #f3dc8e 25%, #c9a04a 45%, #fff0bd 62%, #b88a33 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
