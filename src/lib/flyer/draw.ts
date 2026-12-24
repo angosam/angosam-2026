@@ -42,6 +42,10 @@ export function ensureFonts(): Promise<void> {
     `700 40px ${F.mont}`,
     `800 40px ${F.mont}`,
     `italic 500 40px ${F.mont}`,
+    `900 40px ${F.mont}`,
+    `400 40px ${F.display}`,
+    `italic 600 40px ${F.mont}`,
+    `400 40px ${F.brush}`,
   ];
   fontsReady = Promise.all(specs.map((s) => document.fonts.load(s, "AaZz09")))
     .then(() => document.fonts.ready)
@@ -114,6 +118,17 @@ export function goldGradient(
   g.addColorStop(0.62, "#fff0bd");
   g.addColorStop(0.82, "#b88a33");
   g.addColorStop(1, "#e7c873");
+  return g;
+}
+
+/** A brighter, more luminous gold for script headline words. */
+export function brightGold(ctx: Ctx, x0: number, y0: number, x1: number, y1: number) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, "#ffd35c");
+  g.addColorStop(0.25, "#fff4c2");
+  g.addColorStop(0.5, "#ffcf4d");
+  g.addColorStop(0.72, "#fff0b0");
+  g.addColorStop(1, "#ffc93d");
   return g;
 }
 
@@ -581,6 +596,43 @@ export function rgba(hex: string, a: number) {
 }
 
 /** Placeholder avatar used before a photo is chosen. */
+/**
+ * Draw a crop of `img` into a destination box. The crop may reach outside the
+ * photo (when the user zooms out below 1), so only the overlapping part is
+ * drawn and the rest of the box is filled with `fill`.
+ */
+export function drawCropped(
+  ctx: Ctx,
+  img: CanvasImageSource & { width: number; height: number },
+  c: { x: number; y: number; width: number; height: number },
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  fill: string | CanvasGradient,
+) {
+  ctx.fillStyle = fill;
+  ctx.fillRect(dx, dy, dw, dh);
+  const sx0 = Math.max(0, c.x);
+  const sy0 = Math.max(0, c.y);
+  const sx1 = Math.min(img.width, c.x + c.width);
+  const sy1 = Math.min(img.height, c.y + c.height);
+  if (sx1 <= sx0 || sy1 <= sy0) return;
+  const kx = dw / c.width;
+  const ky = dh / c.height;
+  ctx.drawImage(
+    img,
+    sx0,
+    sy0,
+    sx1 - sx0,
+    sy1 - sy0,
+    dx + (sx0 - c.x) * kx,
+    dy + (sy0 - c.y) * ky,
+    (sx1 - sx0) * kx,
+    (sy1 - sy0) * ky,
+  );
+}
+
 export function placeholderAvatar(
   ctx: Ctx,
   x: number,
@@ -681,7 +733,7 @@ const NAME_SPACING = 0.14;
 /** Width of a crest + ANGOSAM + full-name lockup. */
 export function measureLockup(ctx: Ctx, crest: HTMLImageElement, h: number, o: LockupOpts) {
   const cw = (crest.width / crest.height) * h;
-  ctx.font = font(700, o.nameSize, F.cinzel);
+  ctx.font = font(400, o.nameSize * 1.15, F.display);
   let w = spacedWidth(ctx, "ANGOSAM", o.nameSize * NAME_SPACING);
   ctx.font = font(800, o.subSize, F.mont);
   for (const l of o.lines) w = Math.max(w, spacedWidth(ctx, l.text, o.subSize * SUB_SPACING));
@@ -706,7 +758,7 @@ export function lockup(ctx: Ctx, crest: HTMLImageElement, x: number, y: number, 
     let by = y + (h - blockH) / 2 + nameH;
     ctx.textAlign = "left";
     ctx.fillStyle = o.name;
-    ctx.font = font(700, o.nameSize, F.cinzel);
+    ctx.font = font(400, o.nameSize * 1.15, F.display);
     spacedText(ctx, "ANGOSAM", tx, by, o.nameSize * NAME_SPACING);
     by += gap + o.subSize * 0.74;
     ctx.font = font(800, o.subSize, F.mont);
@@ -714,6 +766,140 @@ export function lockup(ctx: Ctx, crest: HTMLImageElement, x: number, y: number, 
       ctx.fillStyle = l.color;
       spacedText(ctx, l.text, tx + 2, by, o.subSize * SUB_SPACING);
       by += lineH;
+    }
+  });
+}
+
+
+// ---------------------------------------------------------------- pills
+
+export type Pill = {
+  text: string;
+  bg: string | CanvasGradient;
+  fg: string;
+  /** outline-only pill */
+  stroke?: string;
+};
+
+/** Measure a pill's width for the given text size. */
+export function pillWidth(ctx: Ctx, text: string, size: number, padX = size * 0.9) {
+  ctx.font = font(800, size, F.mont);
+  return ctx.measureText(text).width + padX * 2;
+}
+
+/** Draw a row of pills centred on cx. Text is bold Montserrat. */
+export function pillRow(
+  ctx: Ctx,
+  pills: Pill[],
+  cx: number,
+  y: number,
+  size: number,
+  h = size * 2.1,
+  gap = 16,
+  maxW = 1000,
+) {
+  let s = size;
+  const total = () => pills.reduce((a, p) => a + pillWidth(ctx, p.text, s), 0) + gap * (pills.length - 1);
+  while (total() > maxW && s > 12) s -= 1;
+  const hh = h * (s / size);
+  let x = cx - total() / 2;
+  for (const p of pills) {
+    const w = pillWidth(ctx, p.text, s);
+    withState(ctx, () => {
+      ctx.shadowColor = "rgba(0,0,0,0.4)";
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, hh, hh / 2);
+      if (p.stroke) {
+        ctx.fillStyle = p.bg;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = p.stroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.bg;
+        ctx.fill();
+      }
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = p.fg;
+      ctx.textAlign = "center";
+      ctx.font = font(800, s, F.mont);
+      ctx.fillText(p.text, x + w / 2, y + hh / 2 + s * 0.36);
+    });
+    x += w + gap;
+  }
+}
+
+/** Big script word, rotated slightly, with a soft drop shadow. */
+export function scriptWord(
+  ctx: Ctx,
+  text: string,
+  cx: number,
+  y: number,
+  size: number,
+  family: string,
+  fill: string | CanvasGradient,
+  maxW = 900,
+  rot = -0.06,
+  glow?: string,
+) {
+  withState(ctx, () => {
+    ctx.translate(cx, y);
+    ctx.rotate(rot);
+    ctx.textAlign = "center";
+    fitText(ctx, text, maxW, size, (s) => font(400, s, family));
+    ctx.shadowColor = "rgba(0,0,0,0.65)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = fill;
+    ctx.fillText(text, 0, 0);
+    if (glow) {
+      // second pass: warm light bloom so the gold reads as bright, not brown
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 0;
+      ctx.fillText(text, 0, 0);
+    }
+  });
+}
+
+/** Centred crest, ANGOSAM wordmark, organisation name and a sub line. */
+export function centredHeader(
+  ctx: Ctx,
+  crest: HTMLImageElement,
+  y: number,
+  crestH: number,
+  org: string,
+  orgSize: number,
+  orgColor: string,
+  sub?: { text: string; color: string; size: number; spacing: number },
+  name?: { size: number; fill: string | CanvasGradient },
+) {
+  const cw = (crest.width / crest.height) * crestH;
+  withState(ctx, () => {
+    ctx.shadowColor = "rgba(0,0,0,0.6)";
+    ctx.shadowBlur = 16;
+    ctx.drawImage(crest, S / 2 - cw / 2, y, cw, crestH);
+  });
+  withState(ctx, () => {
+    ctx.textAlign = "center";
+    let cy = y + crestH;
+    if (name) {
+      cy += name.size * 0.78 + 6;
+      ctx.fillStyle = name.fill;
+      ctx.font = font(400, name.size * 1.2, F.display);
+      spacedText(ctx, "ANGOSAM", S / 2, cy, name.size * 0.24, "center");
+    }
+    ctx.fillStyle = orgColor;
+    fitText(ctx, org, 940, orgSize, (s) => font(800, s, F.mont));
+    cy += orgSize + 12;
+    ctx.fillText(org, S / 2, cy);
+    if (sub) {
+      ctx.fillStyle = sub.color;
+      ctx.font = font(700, sub.size, F.mont);
+      spacedText(ctx, sub.text, S / 2, cy + sub.size + 16, sub.spacing, "center");
     }
   });
 }

@@ -1,4 +1,4 @@
-import { Cinzel, Great_Vibes, Montserrat, Playfair_Display } from "next/font/google";
+import { Bebas_Neue, Cinzel, Great_Vibes, Montserrat, Playfair_Display, Yellowtail } from "next/font/google";
 
 export const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -20,7 +20,20 @@ export const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
-export const fontVariables = [playfair, cinzel, vibes, montserrat]
+export const yellowtail = Yellowtail({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-yellowtail",
+});
+
+/** Display sans for headlines and the ANGOSAM wordmark (single weight). */
+export const bebas = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-bebas",
+});
+
+export const fontVariables = [playfair, cinzel, vibes, montserrat, yellowtail, bebas]
   .map((f) => f.variable)
   .join(" ");
 
@@ -30,4 +43,6 @@ export const F = {
   cinzel: cinzel.style.fontFamily,
   vibes: vibes.style.fontFamily,
   mont: montserrat.style.fontFamily,
+  brush: yellowtail.style.fontFamily,
+  display: bebas.style.fontFamily,
 };

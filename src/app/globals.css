@@ -6,8 +6,9 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
-  --color-gold: var(--gold);
-  --color-accent-link: var(--accent-link);
+  --color-label: var(--label);
+  --color-fill: var(--fill);
+  --color-accent-link: var(--label);
   --color-card: var(--card);
   --color-line: var(--line);
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
@@ -16,48 +17,50 @@
   --font-caps: var(--caps);
 }
 
-/* National: candle-lit maroon and gold, after the crest. */
+/* National: candle-lit maroon. Cream for type and buttons, wine as the second
+   accent (rose tint for small labels); gold only on the hero headline. */
 .theme-national {
   --bg: #1a0508;
   --fg: #fff4e2;
   --muted: rgba(255, 244, 226, 0.68);
-  --accent: #d8b45e;
+  --accent: #fff4e2;
   --accent-fg: #410f18;
   --card: rgba(255, 244, 226, 0.04);
-  --line: rgba(216, 180, 94, 0.28);
-  --gold: #e6c271;
-  --accent-link: #e6c271;
-  --display: var(--font-playfair), serif;
+  --line: rgba(255, 244, 226, 0.18);
+  --label: #f7b9b0;
+  --fill: #8c1c32;
+  --display: var(--font-bebas), var(--font-montserrat), sans-serif;
   --script: var(--font-vibes), cursive;
-  --caps: var(--font-cinzel), serif;
+  --caps: var(--font-bebas), var(--font-montserrat), sans-serif;
   background:
-    radial-gradient(1200px 700px at 85% -10%, rgba(216, 180, 94, 0.16), transparent 60%),
+    radial-gradient(1200px 700px at 85% -10%, rgba(214, 92, 104, 0.18), transparent 60%),
     radial-gradient(900px 600px at -10% 40%, rgba(122, 20, 36, 0.45), transparent 60%),
     var(--bg);
 }
 
-/* Set 2016: black and rich gold, after the flyer. */
+/* Set 2016: black with ivory type, burgundy fills and amber labels; gold only
+   on the hero "10". */
 .theme-sixteens {
   --bg: #0a0806;
   --fg: #fffaf0;
   --muted: rgba(255, 250, 240, 0.72);
-  --accent: #f2c75c;
+  --accent: #fffaf0;
   --accent-fg: #0a0806;
-  --accent-link: #f2c75c;
-  --gold: #f2c75c;
+  --label: #ffb36b;
+  --fill: #7d1a2c;
   --card: rgba(255, 250, 240, 0.05);
-  --line: rgba(242, 199, 92, 0.25);
-  --display: var(--font-playfair), serif;
-  --script: var(--font-playfair), serif;
-  --caps: var(--font-cinzel), serif;
+  --line: rgba(255, 250, 240, 0.16);
+  --display: var(--font-bebas), var(--font-montserrat), sans-serif;
+  --script: var(--font-yellowtail), cursive;
+  --caps: var(--font-bebas), var(--font-montserrat), sans-serif;
   background:
-    radial-gradient(1100px 650px at 85% -10%, rgba(242, 199, 92, 0.18), transparent 60%),
+    radial-gradient(1100px 650px at 85% -10%, rgba(255, 140, 60, 0.16), transparent 60%),
     radial-gradient(800px 500px at -10% 50%, rgba(255, 154, 60, 0.1), transparent 60%),
     var(--bg);
 }
 
 .gold-text {
-  background: linear-gradient(100deg, #9a7428, #f3dc8e 25%, #c9a04a 45%, #fff0bd 62%, #b88a33 85%);
+  background: linear-gradient(100deg, #c99a3f, #f6e09a 25%, #d6ad55 45%, #fff3c8 62%, #cfa04a 85%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -71,6 +74,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Bebas Neue has one weight: never let the browser fake a bold version. */
+.font-display,
+.font-caps {
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 input[type="range"] {
-  accent-color: var(--accent);
+  accent-color: var(--label);
 }

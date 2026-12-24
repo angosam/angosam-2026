@@ -40,6 +40,11 @@ export function canvasToBlob(canvas: HTMLCanvasElement, type = "image/png", qual
   );
 }
 
+/** Download: lossless PNG at full 2160 px, so text edges and colours stay exact. */
+export const exportPng = (canvas: HTMLCanvasElement) => canvasToBlob(canvas, "image/png");
+/** Share: near-lossless JPEG; chat apps recompress anyway and this keeps sends quick. */
+export const exportShareJpeg = (canvas: HTMLCanvasElement) => canvasToBlob(canvas, "image/jpeg", 0.97);
+
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

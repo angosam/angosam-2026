@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
+
+/** Below 1 the whole photo can shrink inside the circle; the gap is filled on the flyer. */
+const MIN_ZOOM = 0.4;
 import type { ReunionEvent } from "@/lib/events";
-import { canvasToBlob, downloadBlob, renderFlyer, shareBlob } from "@/lib/flyer/render";
+import { downloadBlob, exportPng, exportShareJpeg, renderFlyer, shareBlob } from "@/lib/flyer/render";
 import type { PixelCrop } from "@/lib/flyer/types";
 
 function slug(s: string) {
@@ -69,19 +72,19 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
   }, [photo, area, name, year, event.id]);
 
   const ready = Boolean(photo && area && name.trim());
-  const filename = `angosam-${isNational ? "national-2026" : "set-2016-10th-anniversary"}-${slug(name)}.jpg`;
+  const filename = `angosam-${isNational ? "national-2026" : "set-2016-10th-anniversary"}-${slug(name)}`;
 
   async function exportFlyer(share: boolean) {
     if (!ready) return;
     setBusy(true);
     try {
       const canvas = await renderFlyer(document.createElement("canvas"), event.id, "attending", input);
-      const blob = await canvasToBlob(canvas, "image/jpeg", 0.93);
       if (share) {
-        const ok = await shareBlob(blob, filename, `I will be attending! ${event.hashtag}`).catch(() => true);
-        if (!ok) downloadBlob(blob, filename);
+        const jpg = await exportShareJpeg(canvas);
+        const ok = await shareBlob(jpg, `${filename}.jpg`, `I will be attending! ${event.hashtag}`).catch(() => true);
+        if (!ok) downloadBlob(await exportPng(canvas), `${filename}.png`);
       } else {
-        downloadBlob(blob, filename);
+        downloadBlob(await exportPng(canvas), `${filename}.png`);
       }
     } finally {
       setBusy(false);
@@ -89,7 +92,7 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
   }
 
   const field =
-    "w-full rounded-xl bg-card px-4 py-3 text-base text-fg ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent";
+    "w-full rounded-xl bg-card px-4 py-3 text-base text-fg ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-accent";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
@@ -102,20 +105,23 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
                   image={src}
                   crop={crop}
                   zoom={zoom}
-                  aspect={isNational ? 1 : 4 / 5}
-                  cropShape={isNational ? "round" : "rect"}
+                  aspect={1}
+                  cropShape="round"
                   showGrid={false}
                   onCropChange={setCrop}
                   onZoomChange={setZoom}
                   onCropComplete={(_: Area, px: Area) => setArea(px)}
-                  objectFit="cover"
+                  objectFit="contain"
+                  minZoom={MIN_ZOOM}
+                  maxZoom={4}
+                  restrictPosition={false}
                 />
               </div>
               <div className="flex items-center gap-4">
-                <span className="text-xs font-semibold tracking-widest text-muted uppercase">Zoom</span>
+                <span className="text-sm font-semibold tracking-widest text-muted uppercase">Zoom</span>
                 <input
                   type="range"
-                  min={1}
+                  min={MIN_ZOOM}
                   max={4}
                   step={0.01}
                   value={zoom}
@@ -126,12 +132,12 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-line hover:bg-card"
+                  className="rounded-full px-4 py-2 text-base font-semibold ring-1 ring-line hover:bg-card"
                 >
                   Change photo
                 </button>
               </div>
-              <p className="text-xs text-muted">Drag to reposition, pinch or use the slider to zoom.</p>
+              <p className="text-sm text-muted">Drag to reposition. Slide left to fit more of the photo in the circle, right to zoom in.</p>
             </div>
           ) : (
             <button
@@ -148,12 +154,12 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
                 pick(e.dataTransfer.files?.[0]);
               }}
               className={`flex h-56 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed text-center transition ${
-                dragging ? "border-accent bg-card" : "border-line hover:border-accent hover:bg-card"
+                dragging ? "border-label bg-card" : "border-line hover:border-label hover:bg-card"
               }`}
             >
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-2xl text-accent-fg">+</span>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-fill text-2xl text-fg">+</span>
               <span className="font-semibold">Choose a photo</span>
-              <span className="text-sm text-muted">or drop one here. A clear, front-facing photo works best.</span>
+              <span className="text-base text-muted">or drop one here. A clear, front-facing photo works best.</span>
             </button>
           )}
           <input
@@ -171,7 +177,7 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
         <Step n={2} title="Your details">
           <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">Name on flyer</span>
+              <span className="mb-1.5 block text-base font-semibold">Name on flyer</span>
               <input
                 className={field}
                 value={name}
@@ -182,7 +188,7 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold">
+              <span className="mb-1.5 block text-base font-semibold">
                 Set year {isNational && <span className="font-normal text-muted">(optional)</span>}
               </span>
               <input
@@ -198,7 +204,7 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
           </div>
         </Step>
 
-        <p className="flex items-start gap-2 rounded-xl bg-card p-4 text-sm text-muted ring-1 ring-line">
+        <p className="flex items-start gap-2 rounded-xl bg-card p-4 text-base text-muted ring-1 ring-line">
           <span aria-hidden>🔒</span>
           Your photo stays on your device. The flyer is drawn right here in your browser and nothing is uploaded.
         </p>
@@ -218,7 +224,7 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
               type="button"
               disabled={!ready || busy}
               onClick={() => exportFlyer(false)}
-              className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-fg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+              className="rounded-full bg-accent px-6 py-3 text-base font-bold text-accent-fg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-75"
             >
               {busy ? "Preparing…" : "Download my flyer"}
             </button>
@@ -226,12 +232,12 @@ export function AttendingGenerator({ event }: { event: ReunionEvent }) {
               type="button"
               disabled={!ready || busy}
               onClick={() => exportFlyer(true)}
-              className="rounded-full px-6 py-3 text-sm font-bold ring-1 ring-line transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-45"
+              className="rounded-full px-6 py-3 text-base font-bold ring-1 ring-line transition hover:bg-card disabled:cursor-not-allowed disabled:opacity-75"
             >
               Share
             </button>
             {!ready && (
-              <span className="text-sm text-muted">
+              <span className="text-base text-muted">
                 {!photo ? "Add a photo" : "Add your name"} to unlock download.
               </span>
             )}
@@ -246,7 +252,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <section>
       <h3 className="mb-4 flex items-center gap-3 text-lg font-bold">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-sm text-accent-fg">{n}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-fill text-base font-bold text-fg">{n}</span>
         {title}
       </h3>
       {children}

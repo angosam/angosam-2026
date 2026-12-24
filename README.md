@@ -3,11 +3,11 @@
 Event pages with in-browser flyer generation for:
 
 - `/national-reunion`: 2026 ANGOSAM National Convention (28–29 Dec)
-- `/sixteens-aniversary`: Set 2016 10th Anniversary Picnic (27 Dec)
+- `/sixteens-aniversary`: Set 2016 10th Anniversary Reunion (27 Dec)
 
 Every other path, `/` included, returns 404.
 
-Each page shows a full informational flyer (downloadable) and an "I will be attending" generator. Visitors add a photo, crop it, add their name and optional set year, then download or share a square 2160×2160 JPEG. Photos never leave the browser: everything is drawn on a `<canvas>`.
+Each page shows a full informational flyer (downloadable) and an "I will be attending" generator. Visitors add a photo, crop it, add their name and optional set year, then download a square 2160×2160 lossless PNG (or share a high-quality JPEG). Photos never leave the browser: everything is drawn on a `<canvas>`.
 
 ## Editing details
 

@@ -17,15 +17,15 @@ export function EventPage({ event }: { event: ReunionEvent }) {
         <div className="flex items-center gap-4">
           <Image src="/brand/crest.svg" alt="ANGOSAM crest" width={76} height={79} priority />
           <div className="leading-tight">
-            <p className="gold-text font-caps text-2xl font-bold tracking-[0.25em] sm:text-3xl">ANGOSAM</p>
-            <p className="mt-1 text-xs font-extrabold tracking-[0.08em] text-fg/85 uppercase sm:text-base">
+            <p className="font-caps text-3xl tracking-[0.25em] text-fg sm:text-4xl">ANGOSAM</p>
+            <p className="mt-1 text-base font-extrabold tracking-[0.06em] text-fg uppercase sm:text-lg">
               Anglican Old Students Association, Makurdi
             </p>
           </div>
         </div>
         <a
           href="#flyer"
-          className="hidden rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg transition hover:brightness-110 sm:inline-block"
+          className="hidden rounded-full bg-accent px-5 py-2.5 text-base font-bold text-accent-fg transition hover:brightness-110 sm:inline-block"
         >
           I&rsquo;m attending
         </a>
@@ -36,9 +36,9 @@ export function EventPage({ event }: { event: ReunionEvent }) {
         <div>
           {national ? (
             <>
-              <p className="text-xs font-bold tracking-[0.35em] text-accent uppercase">{event.kicker}</p>
+              <p className="text-sm font-bold tracking-[0.35em] text-label uppercase">{event.kicker}</p>
               <h1 className="mt-5">
-                <span className="gold-text block font-display text-[clamp(5rem,14vw,9.5rem)] leading-[0.9] font-black">
+                <span className="block font-display text-[clamp(5rem,14vw,9.5rem)] leading-[0.9] font-black text-fg">
                   2026
                 </span>
                 <span className="block font-script text-[clamp(3.5rem,9vw,6rem)] leading-[1.05]">National</span>
@@ -49,17 +49,17 @@ export function EventPage({ event }: { event: ReunionEvent }) {
             </>
           ) : (
             <>
-              <p className="text-xs font-bold tracking-[0.35em] text-gold uppercase">Set of 2016 · A decade on</p>
+              <p className="text-sm font-bold tracking-[0.35em] text-label uppercase">Set of 2016 · A decade on</p>
               <h1 className="mt-4 flex items-end gap-5">
-                <span className="gold-text font-display text-[clamp(8rem,20vw,13rem)] leading-[0.8] font-bold">10</span>
+                <span className="gold-text inline-block px-1 pt-2 font-display text-[clamp(8rem,20vw,13rem)] leading-none font-bold">10</span>
                 <span className="pb-3">
-                  <span className="block font-display text-6xl italic">Years</span>
-                  <span className="mt-1 block text-lg font-extrabold tracking-[0.3em] text-gold uppercase">
+                  <span className="block font-script text-6xl">Years</span>
+                  <span className="mt-1 block text-lg font-extrabold tracking-[0.3em] text-label uppercase">
                     Anniversary
                   </span>
                 </span>
               </h1>
-              <p className="mt-6 font-display text-5xl italic sm:text-6xl">The Reunion</p>
+              <p className="mt-6 font-script text-5xl sm:text-6xl">The Reunion</p>
             </>
           )}
 
@@ -68,13 +68,13 @@ export function EventPage({ event }: { event: ReunionEvent }) {
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#flyer"
-              className="rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-fg shadow-lg transition hover:brightness-110"
+              className="rounded-full bg-accent px-7 py-3.5 text-base font-bold text-accent-fg shadow-lg transition hover:brightness-110"
             >
               Make my &ldquo;I will be attending&rdquo; flyer
             </a>
             <a
               href="#schedule"
-              className="rounded-full px-7 py-3.5 text-sm font-bold ring-1 ring-line transition hover:bg-card"
+              className="rounded-full px-7 py-3.5 text-base font-bold ring-1 ring-line transition hover:bg-card"
             >
               See the details
             </a>
@@ -92,15 +92,15 @@ export function EventPage({ event }: { event: ReunionEvent }) {
             {event.days.map((d) => (
               <article key={d.label} className="rounded-3xl bg-card p-7 ring-1 ring-line sm:p-8">
                 <div className="flex items-start gap-6">
-                  <div className="grid w-24 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f3dc8e] via-[#c9a04a] to-[#9a7428] py-3 text-center text-[#2a1408]">
-                    <span className="text-xs font-extrabold tracking-[0.25em] uppercase">{d.weekdayShort}</span>
+                  <div className="grid w-28 shrink-0 place-items-center rounded-2xl bg-fill py-3 text-center text-fg ring-1 ring-line">
+                    <span className="text-base font-extrabold tracking-[0.2em] uppercase">{d.weekdayShort}</span>
                     <span className="text-5xl leading-none font-black">{d.day}</span>
-                    <span className="text-[11px] font-extrabold tracking-[0.2em] uppercase">
+                    <span className="text-base font-extrabold tracking-[0.08em] uppercase">
                       {d.monthShort} {d.year}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold tracking-[0.3em] text-gold uppercase">{d.label}</p>
+                    <p className="text-sm font-bold tracking-[0.3em] text-label uppercase">{d.label}</p>
                     <h3 className="mt-1 text-2xl leading-tight font-extrabold sm:text-[1.7rem]">{d.title}</h3>
                     <dl className="mt-4 space-y-1.5 text-base font-semibold">
                       <div>
@@ -109,14 +109,14 @@ export function EventPage({ event }: { event: ReunionEvent }) {
                       </div>
                       <div>
                         <dt className="sr-only">Time</dt>
-                        <dd className="text-gold">🕗 {d.time}</dd>
+                        <dd className="text-label">🕗 {d.time}</dd>
                       </div>
                     </dl>
                     <a
                       href={mapsUrl(`${d.venue}, ${d.area}, Benue, Nigeria`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-block text-sm font-bold text-accent-link underline-offset-4 hover:underline"
+                      className="mt-5 inline-block text-base font-bold text-accent-link underline-offset-4 hover:underline"
                     >
                       Get directions →
                     </a>
@@ -125,7 +125,7 @@ export function EventPage({ event }: { event: ReunionEvent }) {
               </article>
             ))}
           </div>
-          {event.invitation && <p className="mt-8 max-w-2xl text-sm text-muted">{event.invitation}</p>}
+          {event.invitation && <p className="mt-8 max-w-2xl text-base text-muted">{event.invitation}</p>}
         </div>
       </section>
 
@@ -145,9 +145,9 @@ export function EventPage({ event }: { event: ReunionEvent }) {
       </section>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-base text-muted sm:px-8">
           <p>ANGOSAM · Anglican Old Students Association, Makurdi</p>
-          <p className="font-bold text-gold">{event.hashtag}</p>
+          <p className="font-bold text-label">{event.hashtag}</p>
         </div>
       </footer>
     </main>
@@ -157,8 +157,8 @@ export function EventPage({ event }: { event: ReunionEvent }) {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div>
-      <p className="text-xs font-bold tracking-[0.35em] text-gold uppercase">{eyebrow}</p>
-      <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">{title}</h2>
+      <p className="text-sm font-bold tracking-[0.35em] text-label uppercase">{eyebrow}</p>
+      <h2 className="mt-3 font-display text-5xl tracking-wide sm:text-6xl">{title}</h2>
     </div>
   );
 }
