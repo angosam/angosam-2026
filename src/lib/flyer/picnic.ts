@@ -27,7 +27,7 @@ import type { AttendeeInput } from "./types";
 
 /* Set 2016, bold centred party-flyer style in black and rich gold: warm
  * golden-hour photography fading to black, a heavy "10 YEARS" with a brush
- * "Reunion" across it, and the facts in pills. The previous editorial design
+ * "Anniversary" across it, and the facts in pills. The previous editorial design
  * is kept in git as tag `classic-flyers`. */
 
 const IVORY = "#fffaf0";
@@ -58,7 +58,7 @@ function goldRule(ctx: Ctx, y: number, half = 380) {
   });
 }
 
-/** Heavy gold "10 YEARS" with a brush "Reunion" across its lower half. */
+/** Heavy gold "10 YEARS" with a brush "Anniversary" across its lower half. */
 function headline(ctx: Ctx, base: number, size: number, scriptSize: number) {
   withState(ctx, () => {
     ctx.textAlign = "center";
@@ -69,7 +69,7 @@ function headline(ctx: Ctx, base: number, size: number, scriptSize: number) {
     ctx.fillStyle = brightGold(ctx, 120, base - s, 960, base);
     ctx.fillText("10 YEARS", S / 2, base);
   });
-  scriptWord(ctx, "Reunion", S / 2 + 20, base + scriptSize * 0.52, scriptSize, F.brush, IVORY, 760, -0.08);
+  scriptWord(ctx, "Anniversary", S / 2 + 20, base + scriptSize * 0.52, scriptSize, F.brush, IVORY, 860, -0.07);
 }
 
 /** Date + time pills, then the venue line with a pin. */
@@ -221,21 +221,21 @@ export async function drawPicnicAttending(ctx: Ctx, input: AttendeeInput) {
     ORG,
     22,
     IVORY,
-    { text: "SET 2016 · 10TH ANNIVERSARY", color: AMBER, size: 22, spacing: 3 },
+    { text: "SET 2016 REUNION", color: AMBER, size: 22, spacing: 6 },
     { size: 42, fill: IVORY },
   );
 
-  // round portrait with laurel, matching the national flyer
+  // centre: round portrait with laurel
   const cx = 540;
-  const cy = 414;
-  const r = 118;
-  const gold = IVORY; // portrait frame in ivory; gold is kept for the script word and name
-  laurel(ctx, cx, cy, r + 28, Math.PI * 0.62, Math.PI * 1.34, 26, gold, 11);
-  laurel(ctx, cx, cy, r + 28, Math.PI * 0.38, -Math.PI * 0.34, 26, gold, 11);
+  const cy = 446;
+  const r = 128;
+  const frame = IVORY; // portrait frame in ivory; gold is kept for "10 YEARS" and the name
+  laurel(ctx, cx, cy, r + 26, Math.PI * 0.62, Math.PI * 1.34, 24, frame, 11);
+  laurel(ctx, cx, cy, r + 26, Math.PI * 0.38, -Math.PI * 0.34, 24, frame, 11);
   withState(ctx, () => {
     ctx.shadowColor = "rgba(0,0,0,0.6)";
     ctx.shadowBlur = 30;
-    ctx.fillStyle = gold;
+    ctx.fillStyle = frame;
     ctx.beginPath();
     ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
     ctx.fill();
@@ -252,14 +252,38 @@ export async function drawPicnicAttending(ctx: Ctx, input: AttendeeInput) {
     }
   });
 
-  // headline
+  // sides: a huge gold "10" on the left; "YEARS" + brush "Anniversary" on the right
+  const sideW = 330;
+  const leftCx = 200;
+  const rightCx = 880;
+  withState(ctx, () => {
+    ctx.textAlign = "center";
+    const s = fitText(ctx, "10", sideW, 300, (n) => font(900, n, F.mont));
+    const base = cy + s * 0.36;
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = brightGold(ctx, leftCx - sideW / 2, base - s * 0.72, leftCx + sideW / 2, base);
+    ctx.fillText("10", leftCx, base);
+  });
+  withState(ctx, () => {
+    ctx.textAlign = "center";
+    const s = fitText(ctx, "YEARS", sideW, 104, (n) => font(900, n, F.mont));
+    const base = cy + 4;
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = brightGold(ctx, rightCx - sideW / 2, base - s * 0.72, rightCx + sideW / 2, base);
+    ctx.fillText("YEARS", rightCx, base);
+  });
+  scriptWord(ctx, "Anniversary", rightCx + 6, cy + 78, 76, F.brush, IVORY, sideW + 20, -0.07);
+
   shadowText(ctx, () => {
     ctx.textAlign = "center";
     ctx.fillStyle = IVORY;
-    ctx.font = font(900, 62, F.mont);
-    spacedText(ctx, "I WILL BE", S / 2, 616, 6, "center");
-  }, 18);
-  scriptWord(ctx, "Attending", S / 2 + 10, 692, 112, F.brush, brightGold(ctx, 300, 630, 780, 720), 700, -0.07, "rgba(255,200,90,0.5)");
+    ctx.font = font(900, 48, F.mont);
+    spacedText(ctx, "I WILL BE ATTENDING", S / 2, 690, 5, "center");
+  }, 16);
 
   // name pill
   const name = input.name.trim() || "Your Name";
@@ -267,7 +291,7 @@ export async function drawPicnicAttending(ctx: Ctx, input: AttendeeInput) {
     const s = fitText(ctx, name.toUpperCase(), 820, 42, (n) => font(900, n, F.mont));
     const w = ctx.measureText(name.toUpperCase()).width + 70;
     const h = s * 1.7;
-    const y = 738;
+    const y = 722;
     ctx.shadowColor = "rgba(0,0,0,0.5)";
     ctx.shadowBlur = 16;
     ctx.shadowOffsetY = 6;
@@ -281,13 +305,13 @@ export async function drawPicnicAttending(ctx: Ctx, input: AttendeeInput) {
     ctx.fillText(name.toUpperCase(), S / 2, y + h / 2 + s * 0.36);
   });
 
-  facts(ctx, 846, 27, 31, 58);
+  facts(ctx, 834, 27, 32, 54);
 
   shadowText(ctx, () => {
     ctx.textAlign = "center";
     ctx.fillStyle = AMBER;
     ctx.font = font(800, 23, F.mont);
-    spacedText(ctx, SIXTEENS.hashtag.toUpperCase(), S / 2, 1044, 4, "center");
+    spacedText(ctx, SIXTEENS.hashtag.toUpperCase(), S / 2, 1046, 4, "center");
   });
 
   grain(ctx, 0.045);
